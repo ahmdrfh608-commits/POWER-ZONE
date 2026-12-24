@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}لوحة الأدمن{% endblock %}
+{% block content %}
+<h1>لوحة تحكم الأدمن</h1>
+<div class="stats">
+  <div class="stat"><span>العملاء</span><strong>{{ stats.customers }}</strong></div>
+  <div class="stat"><span>كل الطلبات</span><strong>{{ stats.orders }}</strong></div>
+  <div class="stat"><span>طلبات معلقة</span><strong>{{ stats.pending }}</strong></div>
+  <div class="stat"><span>طلبات مقبولة</span><strong>{{ stats.active }}</strong></div>
+</div>
+<h2>طلبات الاشتراك</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>العميل</th><th>الخطة</th><th>المدرب</th><th>الدفع</th><th>الحالة</th><th>إجراء</th></tr></thead>
+<tbody>{% for order in orders %}
+<tr>
+<td>{{ order.customer.name }}<small class="block">{{ order.customer.email }}</small></td>
+<td>{{ order.plan.name }}</td><td>{{ order.trainer.name if order.trainer else "بدون مدرب" }}</td>
+<td>{{ "كاش" if order.payment_method == "Cash" else "بطاقة عند الحضور" }}</td>
+<td><span class="status {{ order.status|lower }}">{{ order.status }}</span></td>
+<td>{% if order.status == "Pending" %}
+<form class="inline" method="post" action="{{ url_for('update_order', order_id=order.id, action='accept') }}"><button class="small-btn accept">قبول</button></form>
+<form class="inline" method="post" action="{{ url_for('update_order', order_id=order.id, action='reject') }}"><button class="small-btn reject">رفض</button></form>
+{% else %}—{% endif %}</td>
+</tr>
+{% else %}<tr><td colspan="6">لا توجد طلبات.</td></tr>{% endfor %}</tbody></table></div>
+
+<div class="two-col admin-sections">
+<section class="panel">
+<h2>إضافة اشتراك</h2>
+<form method="post" action="{{ url_for('add_plan') }}">
+<label>اسم الاشتراك</label><input name="name" required>
+<label>المدة بالأيام</label><input type="number" name="duration_days" min="1" required>
+<label>السعر بالجنيه</label><input type="number" name="price" min="0" step="0.01" required>
+<label>الوصف</label><input name="description">
+<button class="btn" type="submit">إضافة الاشتراك</button>
+</form>
+<h3>الاشتراكات الحالية</h3>
+{% for plan in plans %}
+<div class="mini-row"><span>{{ plan.name }} — {{ plan.duration_days }} يوم — {{ "%.0f"|format(plan.price) }} ج.م</span>
+<form method="post" action="{{ url_for('delete_plan', plan_id=plan.id) }}"><button class="small-btn reject" type="submit">حذف</button></form></div>
+{% endfor %}
+</section>
+<section class="panel">
+<h2>المدربون</h2>
+{% for trainer in trainers %}<div class="mini-row"><span>{{ trainer.name }}</span><span>{{ trainer.specialty }}</span></div>{% endfor %}
+<h2>العملاء المسجلون</h2>
+{% for customer in customers %}<div class="mini-row"><span>{{ customer.name }}</span><small>{{ customer.email }}</small></div>{% else %}<p>لا يوجد عملاء بعد.</p>{% endfor %}
+</section>
+</div>
+{% endblock %}

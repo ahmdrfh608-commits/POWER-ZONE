@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}إنشاء حساب{% endblock %}
+{% block content %}
+<div class="form-card">
+<h1>إنشاء حساب عميل</h1>
+<form method="post">
+  <label>الاسم</label><input name="name" required maxlength="100">
+  <label>البريد الإلكتروني</label><input type="email" name="email" required>
+  <label>كلمة المرور (6 أحرف على الأقل)</label><input type="password" name="password" minlength="6" required>
+  <button class="btn" type="submit">إنشاء الحساب</button>
+</form>
+<p>عندك حساب؟ <a href="{{ url_for('login') }}">سجّل الدخول</a></p>
+</div>
+{% endblock %}

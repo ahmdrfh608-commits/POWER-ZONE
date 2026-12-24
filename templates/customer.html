@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}حساب العميل{% endblock %}
+{% block content %}
+<h1>أهلاً {{ user.name }} 👋</h1>
+<p class="muted">اختر خطة الاشتراك والمدرب (اختياري) ثم أرسل طلبك للإدارة.</p>
+<div class="two-col">
+<section class="panel">
+<h2>طلب اشتراك جديد</h2>
+<form method="post" action="{{ url_for('create_order') }}">
+  <label>الاشتراك</label>
+  <select name="plan_id" required>
+    {% for plan in plans %}<option value="{{ plan.id }}">{{ plan.name }} — {{ "%.0f"|format(plan.price) }} جنيه / {{ plan.duration_days }} يوم</option>{% endfor %}
+  </select>
+  <label>المدرب (اختياري)</label>
+  <select name="trainer_id"><option value="">بدون مدرب</option>
+    {% for trainer in trainers %}<option value="{{ trainer.id }}">{{ trainer.name }} — {{ trainer.specialty }}</option>{% endfor %}
+  </select>
+  <label>طريقة الدفع</label>
+  <select name="payment_method"><option value="Cash">كاش</option><option value="Card on arrival">بطاقة عند الحضور</option></select>
+  <button class="btn" type="submit">إرسال طلب الاشتراك</button>
+</form>
+</section>
+<section class="panel">
+<h2>خطط الاشتراك</h2>
+{% for plan in plans %}
+<div class="mini-row"><div><strong>{{ plan.name }}</strong><p>{{ plan.description }}</p></div><strong>{{ "%.0f"|format(plan.price) }} ج.م</strong></div>
+{% endfor %}
+</section>
+</div>
+<h2>طلباتي</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>رقم</th><th>الاشتراك</th><th>المدرب</th><th>الدفع</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+<tbody>
+{% for order in orders %}
+<tr><td>{{ order.id }}</td><td>{{ order.plan.name }}</td><td>{{ order.trainer.name if order.trainer else "بدون مدرب" }}</td><td>{{ "كاش" if order.payment_method == "Cash" else "بطاقة عند الحضور" }}</td><td><span class="status {{ order.status|lower }}">{{ order.status }}</span></td><td>{{ order.created_at.strftime("%Y-%m-%d") }}</td></tr>
+{% else %}<tr><td colspan="6">لم ترسل أي طلبات حتى الآن.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

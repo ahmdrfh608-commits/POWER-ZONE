@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}الرئيسية | POWER ZONE{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="eyebrow">YOUR FITNESS JOURNEY STARTS HERE</span>
+    <h1>ابدأ رحلتك<br><span>نحو لياقة أفضل</span></h1>
+    <p>نظام بسيط لإدارة اشتراكات الجيم وحجز المدربين ومتابعة الطلبات.</p>
+    <a class="btn" href="{{ url_for('register') }}">اشترك الآن</a>
+  </div>
+  <div class="hero-icon">🏋️‍♂️</div>
+</section>
+<h2>خطط الاشتراك</h2>
+<div class="cards">
+{% for plan in plans %}
+  <article class="card">
+    <h3>{{ plan.name }}</h3>
+    <div class="price">{{ "%.0f"|format(plan.price) }} <small>جنيه</small></div>
+    <p>{{ plan.description }}</p>
+    <p>المدة: {{ plan.duration_days }} يوم</p>
+    <a class="btn secondary" href="{{ url_for('register') }}">اختار الاشتراك</a>
+  </article>
+{% else %}
+  <p>لا توجد اشتراكات حالياً.</p>
+{% endfor %}
+</div>
+{% endblock %}
